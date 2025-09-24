@@ -1,0 +1,348 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Portfolio – {{ profile.name|default:'Pheng Virak' }}</title>
+  <meta name="description" content="Portfolio of {{ profile.name|default:'Pheng Virak' }}, a {{ profile.role|default:'Computer Science Student' }}: projects, skills, education, and experience." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'assets/style/style.css' %}">
+
+  <!-- JSON‑LD Person (rendered directly to avoid JS/template linter conflicts) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "{{ profile.name|default:'Pheng Virak'|escapejs }}",
+    "jobTitle": "{{ profile.role|default:'Computer Science Student'|escapejs }}",
+    "email": "{{ profile.email|default_if_none:''|escapejs }}",
+    "telephone": "{{ profile.phone|default_if_none:''|escapejs }}",
+    "url": "{{ profile.website|default_if_none:''|escapejs }}",
+    "sameAs": [
+      {% if profile.github %}"{{ profile.github|escapejs }}"{% if profile.linkedin %}, {% endif %}{% endif %}
+      {% if profile.linkedin %}"{{ profile.linkedin|escapejs }}"{% endif %}
+    ],
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "{{ profile.location|default_if_none:''|escapejs }}"
+    }
+  }
+  </script>
+</head>
+<body data-theme="{% firstof request.COOKIES.theme 'dark' %}">
+  <!-- NAVBAR (Sticky) -->
+  <nav class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <div class="brand">
+        <div class="avatar" id="brandAvatar" aria-hidden="true">
+          {% with n=profile.name|default:'Pheng Virak' %}
+            {{ n|slice:":1" }}{{ n|cut:" "|slice:":1" }}
+          {% endwith %}
+        </div>
+        <div class="name" id="brandName">{{ profile.name|default:'Pheng Virak' }}</div>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Toggle navigation">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a class="chip" href="#about">About</a>
+        <a class="chip" href="#education">Education</a>
+        <a class="chip" href="#skills">Skills</a>
+        <a class="chip" href="#projects">Projects</a>
+        <a class="chip" href="#experience">Experience</a>
+        <a class="chip" href="#extras">More</a>
+        <a class="chip" href="#contact">Contact</a>
+        <button class="btn" id="themeToggle" aria-pressed="false" title="Toggle theme">🌓 Theme</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Spacer to keep content below the fixed nav -->
+  <div class="nav-spacer" aria-hidden="true"></div>
+
+  <main class="container">
+    <div class="layout">
+      <!-- LEFT: Profile / Personal area -->
+      <aside class="profile" aria-label="Personal profile">
+        <div class="cover" aria-hidden="true"></div>
+        <div class="me">
+          <div class="photo" aria-hidden="true">
+            {% if profile.photo %}
+              <img id="profilePhoto" src="{{ profile.photo.url|default:profile.photo }}" alt="Profile photo of {{ profile.name|default:'Pheng Virak' }}" />
+            {% else %}
+              <img id="profilePhoto" src="{% static 'assets/img/MyPicGPT.jpg' %}" alt="Profile photo of {{ profile.name|default:'Pheng Virak' }}" />
+            {% endif %}
+          </div>
+        </div>
+        <div class="info">
+          <div class="title" id="profileName">{{ profile.name|default:'Pheng Virak' }}</div>
+          <div class="subtitle" id="profileRole">{{ profile.role|default:'Computer Science Student' }}</div>
+        </div>
+        <div class="contact">
+          {% if profile.email %}<a class="btn" id="btnEmail" href="mailto:{{ profile.email }}">✉️ Email</a>{% endif %}
+          {% if profile.resume %}<a class="btn" id="btnResume" href="{{ profile.resume }}" download>📄 CV</a>{% endif %}
+          {% if profile.github %}<a class="btn" id="btnGithub" href="{{ profile.github }}" target="_blank" rel="noreferrer">🐙 GitHub</a>{% endif %}
+          {% if profile.linkedin %}<a class="btn" id="btnLinkedIn" href="{{ profile.linkedin }}" target="_blank" rel="noreferrer">💼 LinkedIn</a>{% endif %}
+        </div>
+        <div class="meta" id="profileMeta">
+          {% if profile.location %}<strong>Location:</strong> {{ profile.location }}<br>{% endif %}
+          {% if profile.phone %}<strong>Phone:</strong> {{ profile.phone }}{% endif %}
+        </div>
+      </aside>
+
+      <!-- RIGHT: Content -->
+      <div class="content">
+        <!-- ABOUT / HERO -->
+        <section class="card" id="about">
+          <h1 id="hero-title">Hi, I'm {{ profile.name|default:'Pheng Virak' }} — {{ profile.role|default:'Computer Science Student' }}</h1>
+          <p class="muted" id="hero-sub">{{ profile.summary|default:"Final-year CS student passionate about full‑stack web development, algorithms, and clean UI/UX." }}</p>
+
+          <div class="grid cols-2" style="margin-top:16px">
+            <div>
+              <h3>Personal Data</h3>
+              <div class="list" id="personal-list">
+                {% if profile.birthday %}<div class="item"><div class="dot"></div><div><strong>Birthday:</strong> {{ profile.birthday }}</div></div>{% endif %}
+                {% if profile.nationality %}<div class="item"><div class="dot"></div><div><strong>Nationality:</strong> {{ profile.nationality }}</div></div>{% endif %}
+                {% if profile.address %}<div class="item"><div class="dot"></div><div><strong>Address:</strong> {{ profile.address }}</div></div>{% endif %}
+                {% if profile.marital_status %}<div class="item"><div class="dot"></div><div><strong>Marital Status:</strong> {{ profile.marital_status }}</div></div>{% endif %}
+
+                {% for lang in languages %}
+                  <div class="item"><div class="dot"></div><div><strong>Language:</strong> {{ lang.name }}{% if lang.level %} — {{ lang.level }}{% endif %}</div></div>
+                {% endfor %}
+                {% for hb in hobbies %}
+                  <div class="item"><div class="dot"></div><div><strong>Hobby:</strong> {{ hb.name }}</div></div>
+                {% endfor %}
+              </div>
+            </div>
+            <div>
+              <h3>Highlights</h3>
+              <ul id="highlights" class="list">
+                {% for h in highlights %}
+                  <li class="item"><div class="dot"></div><span>{{ h.text|default:h }}</span></li>
+                {% empty %}
+                  <li class="item"><div class="dot"></div><span>—</span></li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+
+          <div class="tags" id="interests" style="margin-top:10px">
+            {% for i in interests %}
+              <span class="tag">{{ i.name|default:i }}</span>
+            {% endfor %}
+          </div>
+        </section>
+
+        <!-- EDUCATION -->
+        <section class="card" id="education">
+          <h2>Education</h2>
+          <div class="timeline" id="education-timeline">
+            {% for e in education %}
+              <div class="t-item">
+                <div class="row">
+                  <strong>{{ e.school }}</strong>
+                  <span class="pill">{{ e.period }}</span>
+                </div>
+                <div class="muted">{{ e.degree }}</div>
+                {% if e.details %}
+                  <div class="muted" style="margin-top:6px">{{ e.details }}</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        </section>
+
+        <!-- SKILLS -->
+        <section class="card" id="skills">
+          <h2>Technical Skills</h2>
+          <div class="skills-grid" id="skills-grid">
+            {% for s in skills_top %}
+              <div class="skill">
+                <div class="row"><strong>{{ s.name }}</strong><span class="pill">{{ s.level }}%</span></div>
+                <div class="bar"><span class="bar-fill" data-width="{{ s.level }}"></span></div>
+              </div>
+            {% endfor %}
+            {% for s in skills_other %}
+              <div class="skill">
+                <div class="row"><strong>{{ s.name }}</strong><span class="pill">{{ s.level }}%</span></div>
+                <div class="bar"><span class="bar-fill" data-width="{{ s.level }}"></span></div>
+              </div>
+            {% endfor %}
+          </div>
+        </section>
+
+        <!-- PROJECTS -->
+        <section class="card" id="projects">
+          <h2>Projects</h2>
+          <div class="grid cols-3" id="projects-grid">
+            {% for p in projects %}
+              <article class="project card">
+                {% if p.image %}
+                  <img src="{{ p.image.url|default:p.image }}" alt="{{ p.title }}">
+                {% endif %}
+                <div class="row">
+                  <strong>{{ p.title }}</strong>
+                  <span class="pill">
+                    {% for t in p.tags.all %}{{ t.name }}{% if not forloop.last %} • {% endif %}{% empty %}Project{% endfor %}
+                  </span>
+                </div>
+                <p class="muted">{{ p.description }}</p>
+                {% if p.link %}
+                  <a href="{{ p.link }}" class="btn" target="_blank" rel="noreferrer">View</a>
+                {% endif %}
+              </article>
+            {% endfor %}
+          </div>
+        </section>
+
+        <!-- EXPERIENCE -->
+        <section class="card" id="experience">
+          <h2>Experience</h2>
+          <div class="timeline" id="experience-timeline">
+            {% for e in experience %}
+              <div class="t-item">
+                <div class="row">
+                  <strong>{{ e.role }} — {{ e.company }}</strong>
+                  <span class="pill">{{ e.period }}</span>
+                </div>
+                <ul>
+                  {% for b in e.bullets.all %}
+                    <li>{{ b.text }}</li>
+                  {% empty %}
+                    {% if e.summary %}<li>{{ e.summary }}</li>{% endif %}
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endfor %}
+          </div>
+        </section>
+
+        <!-- EXTRAS -->
+        <section class="card" id="extras">
+          <h2>More</h2>
+          <div class="grid cols-3">
+            <div>
+              <h3>Certifications</h3>
+              <ul id="certs" class="list">
+                {% for x in certs %}
+                  <li class="item"><div class="dot"></div><span>{{ x.name|default:x }}</span></li>
+                {% empty %}
+                  <li class="item"><div class="dot"></div><span>—</span></li>
+                {% endfor %}
+              </ul>
+            </div>
+            <div>
+              <h3>Awards</h3>
+              <ul id="awards" class="list">
+                {% for x in awards %}
+                  <li class="item"><div class="dot"></div><span>{{ x.name|default:x }}</span></li>
+                {% empty %}
+                  <li class="item"><div class="dot"></div><span>—</span></li>
+                {% endfor %}
+              </ul>
+            </div>
+            <div>
+              <h3>Volunteer</h3>
+              <ul id="volunteer" class="list">
+                {% for x in volunteer %}
+                  <li class="item"><div class="dot"></div><span>{{ x.name|default:x }}</span></li>
+                {% empty %}
+                  <li class="item"><div class="dot"></div><span>—</span></li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section class="card" id="contact">
+          <h2>Contact</h2>
+          <form id="contactForm" class="grid cols-2" method="post" action="{% url 'portfolio:contact_submit' %}" novalidate>
+            {% csrf_token %}
+            <label>Full Name<span aria-hidden="true">*</span>
+              <input name="name" value="{{ contact_form.name.value|default:'' }}" required placeholder="e.g. {{ profile.name|default:'Pheng Virak' }}" style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--panel); color:var(--text)">
+            </label>
+            <label>Email<span aria-hidden="true">*</span>
+              <input name="email" type="email" value="{{ contact_form.email.value|default:'' }}" required placeholder="you@example.com" style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--panel); color:var(--text)">
+            </label>
+            <label class="grid" style="grid-column:1/-1">Message<span aria-hidden="true">*</span>
+              <textarea name="message" required rows="5" placeholder="How can I help?" style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--panel); color:var(--text)">{{ contact_form.message.value|default:'' }}</textarea>
+            </label>
+            <div class="row" style="grid-column:1/-1">
+              <button type="submit" class="btn">Send</button>
+              <button type="button" class="btn" onclick="window.print()">🖨️ Print</button>
+            </div>
+
+            {% if messages %}
+              <p id="formStatus" class="muted" role="status" aria-live="polite">
+                {% for m in messages %}{{ m }}{% endfor %}
+              </p>
+            {% else %}
+              <p id="formStatus" class="muted" role="status" aria-live="polite"></p>
+            {% endif %}
+          </form>
+        </section>
+
+        <footer>
+          © <span id="year"></span> <span id="footer-name">{{ profile.name|default:'Pheng Virak' }}</span> — Built with HTML, CSS &amp; JS.
+        </footer>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // ===== Minimal JS: theme + sticky nav spacing + nav interactions =====
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+    function setNavHeight(){
+      const nav = document.getElementById('navbar');
+      if(!nav) return;
+      const h = nav.offsetHeight || 64;
+      document.documentElement.style.setProperty('--nav-h', h + 'px');
+      const spacer = document.querySelector('.nav-spacer');
+      if (spacer) spacer.style.height = `calc(var(--nav-h) + 8px)`;
+    }
+
+    function themeToggle(){
+      const body = document.body;
+      const next = body.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      body.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      setNavHeight();
+    }
+
+    function wireNav(){
+      const nav = $('#navbar');
+      const hamb = $('#hamburger');
+      const navLinks = $('#navLinks');
+      if(hamb) hamb.addEventListener('click', ()=>{ navLinks.classList.toggle('open'); setNavHeight(); });
+      window.addEventListener('scroll', ()=>{ nav.classList.toggle('scrolled', window.scrollY>4);});
+      const chips = $$('#navLinks a.chip');
+      const sections = ['about','education','skills','projects','experience','extras','contact'].map(id=>document.getElementById(id));
+      const obs = new IntersectionObserver((entries)=>{
+        entries.forEach(e=>{
+          const link = chips.find(a=>a.getAttribute('href') === `#${e.target.id}`);
+          if(link){ e.isIntersecting ? link.classList.add('active') : link.classList.remove('active'); }
+        });
+      }, {rootMargin:'-40% 0px -50% 0px', threshold:0});
+      sections.forEach(s=> s && obs.observe(s));
+    }
+
+    (function init(){
+      const saved = localStorage.getItem('theme');
+      if(saved) document.body.setAttribute('data-theme', saved);
+      const y = document.getElementById('year'); if (y) y.textContent = new Date().getFullYear();
+      const tbtn = document.getElementById('themeToggle'); if (tbtn) tbtn.addEventListener('click', themeToggle);
+      wireNav();
+      setNavHeight();
+      window.addEventListener('resize', setNavHeight);
+      window.addEventListener('orientationchange', setNavHeight);
+      if (document.fonts && document.fonts.ready) { document.fonts.ready.then(setNavHeight).catch(()=>{}); }
+      const nav = document.getElementById('navbar');
+      if (window.MutationObserver && nav) new MutationObserver(setNavHeight).observe(nav,{childList:true,subtree:true,attributes:true});
+    })();
+  </script>
+</body>
+</html>
